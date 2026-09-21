@@ -22,7 +22,7 @@ A professional, production-ready feedback management system with a modern SaaS d
 - Open **XAMPP Control Panel**
 - Click **Start** for **Apache** ✅
 - Click **Start** for **MySQL** ✅
-
+  
 ### 2️⃣ Setup Database
 - Open browser → http://localhost/phpmyadmin
 - Click **"New"** → Database name: `feedback_system`
