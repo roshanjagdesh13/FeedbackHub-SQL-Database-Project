@@ -10,32 +10,41 @@ if (isAdmin()) {
 }
 
 $user = getCurrentUser();
-$success = '';
+$success = $_SESSION['feedback_submitted'] ?? '';
+unset($_SESSION['feedback_submitted']);
 $error = '';
 
-// Get categories from database
-$categories = mysqli_query($conn, "SELECT * FROM categories ORDER BY name");
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $category_id = (int)$_POST['category'];
-    $subject = sanitize($conn, $_POST['subject']);
-    $rating = (int)$_POST['rating'];
-    $message = sanitize($conn, $_POST['message']);
-    $user_id = $user['user_id'];
-    
-    if ($category_id && $subject && $rating && $message) {
-        $query = "INSERT INTO feedback (user_id, category_id, subject, message, rating, status, created_at)
-                  VALUES ($user_id, $category_id, '$subject', '$message', $rating, 'pending', NOW())";
-        
-        if (mysqli_query($conn, $query)) {
-            $success = 'Thank you! Your feedback has been submitted successfully.';
-        } else {
-            $error = 'Failed to submit feedback. Please try again.';
-        }
+    $categoryId = filter_input(INPUT_POST, 'category', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $rating = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+    $subject = is_string($_POST['subject'] ?? null) ? trim($_POST['subject']) : '';
+    $message = is_string($_POST['message'] ?? null) ? trim($_POST['message']) : '';
+
+    if (!$categoryId || !$rating || $subject === '' || $message === '') {
+        $error = 'Choose a category, enter a subject and message, and select a rating from 1 to 5.';
+    } elseif (!preg_match('/\A.{1,255}\z/us', $subject) || strlen($message) > 65535) {
+        $error = 'Use at most 255 characters for the subject and 65,535 bytes for the message.';
     } else {
-        $error = 'Please fill in all fields.';
+        $statement = $conn->prepare(
+            "INSERT INTO feedback (user_id, category_id, subject, message, rating, status)
+             SELECT ?, category_id, ?, ?, ?, 'pending' FROM categories WHERE category_id = ?"
+        );
+        $statement->bind_param('issii', $user['user_id'], $subject, $message, $rating, $categoryId);
+        $statement->execute();
+
+        if ($statement->affected_rows === 1) {
+            $_SESSION['feedback_submitted'] = 'Thank you! Your feedback has been submitted successfully.';
+            header('Location: submit_feedback.php', true, 303);
+            exit();
+        }
+
+        $error = 'Choose an available category.';
     }
+
+    http_response_code(422);
 }
+
+$categories = $conn->query('SELECT category_id, name FROM categories ORDER BY name');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -132,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <div class="mb-3">
                                 <label class="form-label">Subject</label>
-                                <input type="text" class="form-control" name="subject" placeholder="Brief description of your feedback" required>
+                                <input type="text" class="form-control" name="subject" maxlength="255" placeholder="Brief description of your feedback" required>
                             </div>
 
                             <div class="mb-3">
