@@ -162,7 +162,7 @@ Before starting, make sure you have:
 Email: admin@feedback.com
 Password: password
 ```
-**Access:** Full admin dashboard with analytics, all feedback, status management
+**Access:** Filter all feedback and open individual feedback records
 
 ### Regular User Account
 ```
@@ -204,9 +204,8 @@ feedback_system/
 │   ├── db.php               # Database connection
 │   └── logout.php           # Logout handler
 ├── admin/
-│   ├── dashboard.php        # Admin dashboard with charts
-│   ├── all_feedback.php     # All feedback with filters
-│   └── view_feedback.php    # View/respond to feedback
+│   ├── dashboard.php        # Redirect to the admin feedback list
+│   └── all_feedback.php     # All feedback with filters
 ├── user/
 │   ├── dashboard.php        # User dashboard
 │   ├── submit_feedback.php  # Submit new feedback
@@ -266,7 +265,7 @@ define('DB_NAME', 'feedback_system');
 
 ### Test Admin Features:
 1. Login with admin credentials (admin@feedback.com / password)
-2. View dashboard with real-time statistics from database
+2. Open the feedback list from the dashboard
 3. Check charts showing feedback trends and categories
 4. Go to "All Feedback" page
 5. Use search and filter options

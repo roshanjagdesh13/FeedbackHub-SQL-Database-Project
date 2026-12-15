@@ -1,11 +1,12 @@
 <?php
-require_once '../includes/db.php';
+require_once __DIR__ . '/../includes/db.php';
 
 if (!isLoggedIn()) {
     redirect('../index.php');
 }
 
 $user = getCurrentUser();
+$feedbackList = isAdmin() ? '../admin/all_feedback.php' : 'my_feedback.php';
 $feedback_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 // Get feedback details
@@ -23,7 +24,7 @@ if (!isAdmin()) {
 $result = mysqli_query($conn, $query);
 
 if (!$result || mysqli_num_rows($result) === 0) {
-    redirect('my_feedback.php');
+    redirect($feedbackList);
 }
 
 $feedback = mysqli_fetch_assoc($result);
@@ -59,9 +60,13 @@ $responses = mysqli_query($conn, $responses_query);
     </div>
     <div class="nav-section">
         <div class="nav-section-label">Menu</div>
-        <a href="dashboard.php" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
-        <a href="submit_feedback.php" class="nav-link"><i class="fas fa-plus-circle"></i> Submit Feedback</a>
-        <a href="my_feedback.php" class="nav-link active"><i class="fas fa-list"></i> My Feedback</a>
+        <?php if (isAdmin()): ?>
+            <a href="../admin/all_feedback.php" class="nav-link active"><i class="fas fa-list"></i> All Feedback</a>
+        <?php else: ?>
+            <a href="dashboard.php" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="submit_feedback.php" class="nav-link"><i class="fas fa-plus-circle"></i> Submit Feedback</a>
+            <a href="my_feedback.php" class="nav-link active"><i class="fas fa-list"></i> My Feedback</a>
+        <?php endif; ?>
     </div>
     <div class="sidebar-footer">
         <div class="user-chip">
@@ -78,7 +83,7 @@ $responses = mysqli_query($conn, $responses_query);
 <div class="main-content">
     <div class="topbar">
         <h5><i class="fas fa-eye me-2 text-primary"></i>Feedback Details</h5>
-        <a href="my_feedback.php" class="btn btn-outline-primary btn-sm" style="border-radius:8px;"><i class="fas fa-arrow-left me-1"></i>Back</a>
+        <a href="<?= $feedbackList ?>" class="btn btn-outline-primary btn-sm" style="border-radius:8px;"><i class="fas fa-arrow-left me-1"></i>Back</a>
     </div>
     <div class="page-body">
         <div class="row">
