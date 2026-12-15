@@ -1,0 +1,42 @@
+name: FeedbackHub checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  routes:
+    name: PHP route smoke tests
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: feedback_system
+          MYSQL_USER: feedbackhub_ci
+          MYSQL_PASSWORD: ci-database-password
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    env:
+      FEEDBACKHUB_DB_HOST: 127.0.0.1
+      FEEDBACKHUB_DB_USER: feedbackhub_ci
+      FEEDBACKHUB_DB_PASSWORD: ci-database-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          ini-values: mysqli.default_port=${{ job.services.mysql.ports[3306] }}
+          coverage: none
+      - name: Lint PHP files
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Import schema and verify routes
+        run: |
+          docker exec -i ${{ job.services.mysql.id }} mysql -u feedbackhub_ci -pci-database-password < feedback_system.sql
+          bash tests/routes.sh

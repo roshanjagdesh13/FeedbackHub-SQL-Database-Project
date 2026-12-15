@@ -1,9 +1,9 @@
 <?php
 // Database configuration
-define('DB_HOST', '127.0.0.1');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'feedback_system');
+define('DB_HOST', getenv('FEEDBACKHUB_DB_HOST') ?: '127.0.0.1');
+define('DB_USER', getenv('FEEDBACKHUB_DB_USER') ?: 'root');
+define('DB_PASS', (string)getenv('FEEDBACKHUB_DB_PASSWORD'));
+define('DB_NAME', getenv('FEEDBACKHUB_DB_NAME') ?: 'feedback_system');
 
 // Create connection
 $conn = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);

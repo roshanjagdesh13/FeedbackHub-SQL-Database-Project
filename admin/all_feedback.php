@@ -1,5 +1,5 @@
 <?php
-require_once '../includes/db.php';
+require_once __DIR__ . '/../includes/db.php';
 
 // Check if user is admin
 if (!isLoggedIn() || !isAdmin()) {
@@ -81,12 +81,6 @@ $categories = mysqli_query($conn, "SELECT DISTINCT name FROM categories ORDER BY
         <div class="nav-section-label">Main</div>
         <a href="dashboard.php" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
         <a href="all_feedback.php" class="nav-link active"><i class="fas fa-list"></i> All Feedback</a>
-        <a href="#" class="nav-link"><i class="fas fa-users"></i> Users</a>
-        <a href="#" class="nav-link"><i class="fas fa-tags"></i> Categories</a>
-    </div>
-    <div class="nav-section">
-        <div class="nav-section-label">Reports</div>
-        <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a>
     </div>
     <div class="sidebar-footer">
         <div class="user-chip">
@@ -164,7 +158,7 @@ $categories = mysqli_query($conn, "SELECT DISTINCT name FROM categories ORDER BY
                                 <td><span class="badge-status badge-<?= $f['status'] ?>"><?= ucfirst(str_replace('_', ' ', $f['status'])) ?></span></td>
                                 <td><?= date('d M Y', strtotime($f['created_at'])) ?></td>
                                 <td>
-                                    <a href="view_feedback.php?id=<?= $f['feedback_id'] ?>" class="btn btn-sm btn-outline-primary" style="border-radius:6px;font-size:0.72rem;">
+                                    <a href="../user/view_feedback.php?id=<?= $f['feedback_id'] ?>" class="btn btn-sm btn-outline-primary" style="border-radius:6px;font-size:0.72rem;">
                                         <i class="fas fa-eye"></i> View
                                     </a>
                                 </td>
