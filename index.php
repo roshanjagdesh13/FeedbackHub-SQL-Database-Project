@@ -9,16 +9,19 @@ if (isLoggedIn()) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = sanitize($conn, $_POST['email']);
-    $password = $_POST['password'];
-
-    $query = "SELECT * FROM users WHERE email = '$email'";
-    $result = mysqli_query($conn, $query);
+    requireCsrf();
+    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $statement = $conn->prepare('SELECT * FROM users WHERE email = ?');
+    $statement->bind_param('s', $email);
+    $statement->execute();
+    $result = $statement->get_result();
 
     if ($result && mysqli_num_rows($result) === 1) {
         $user = mysqli_fetch_assoc($result);
-        // Password is 'password' for all demo users
         if (password_verify($password, $user['password'])) {
+            session_regenerate_id(true);
+            unset($_SESSION['csrf']);
             $_SESSION['user_id'] = $user['user_id'];
             $_SESSION['name'] = $user['name'];
             $_SESSION['email'] = $user['email'];
@@ -298,6 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST">
+                <?= csrfField() ?>
                 <div class="form-group">
                     <label class="form-label">Email Address</label>
                     <input 
@@ -306,7 +310,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         class="form-control" 
                         placeholder="name@example.com" 
                         required 
-                        value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>"
+                        value="<?= is_string($_POST['email'] ?? null) ? htmlspecialchars($_POST['email']) : '' ?>"
                         autocomplete="email"
                     >
                 </div>
@@ -332,12 +336,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
                 </button>
             </form>
-
-            <div class="demo-box">
-                <strong><i class="fas fa-info-circle"></i> Demo Credentials</strong>
-                <div><strong>Admin:</strong> admin@feedback.com / password</div>
-                <div><strong>User:</strong> user@example.com / password</div>
-            </div>
 
             <div class="signup-link">
                 Don't have an account? <a href="register.php">Create one now</a>

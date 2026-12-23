@@ -10,38 +10,36 @@ $error = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = sanitize($conn, $_POST['name']);
-    $email = sanitize($conn, $_POST['email']);
-    $password = $_POST['password'];
-    $confirm_password = $_POST['confirm_password'];
-
-    // Validation
-    if (empty($name) || empty($email) || empty($password)) {
+    requireCsrf();
+    $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirm_password = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
+    if ($name === '' || $email === '' || $password === '') {
         $error = 'All fields are required.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Invalid email format.';
-    } elseif (strlen($password) < 6) {
-        $error = 'Password must be at least 6 characters long.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100 || !preg_match('/\A.{1,100}\z/us', $name)) {
+        $error = 'Invalid name or email format.';
+    } elseif (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
+        $error = 'Password must be 8 to 72 bytes long.';
     } elseif ($password !== $confirm_password) {
         $error = 'Passwords do not match.';
     } else {
-        // Check if email already exists
-        $check = mysqli_query($conn, "SELECT user_id FROM users WHERE email = '$email'");
-        if (mysqli_num_rows($check) > 0) {
-            $error = 'Email already registered. Please login instead.';
-        } else {
-            // Register user
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $query = "INSERT INTO users (name, email, password, role, created_at) 
-                      VALUES ('$name', '$email', '$hashed_password', 'user', NOW())";
-            
-            if (mysqli_query($conn, $query)) {
-                $success = 'Registration successful! You can now login.';
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $statement = $conn->prepare("INSERT INTO users (name,email,password,role) VALUES (?,?,?,'user')");
+        $statement->bind_param('sss', $name, $email, $hash);
+        try {
+            $statement->execute();
+            $success = 'Registration successful! You can now login.';
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() === 1062) {
+                $error = 'Email already registered. Please login instead.';
             } else {
+                error_log('FeedbackHub registration database error');
                 $error = 'Registration failed. Please try again.';
             }
         }
     }
+    if ($error !== '') http_response_code(422);
 }
 ?>
 <!DOCTYPE html>
@@ -273,6 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <?php if (!$success): ?>
         <form method="POST">
+            <?= csrfField() ?>
             <div class="form-group">
                 <label class="form-label">Full Name</label>
                 <input 
@@ -281,7 +280,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     class="form-control" 
                     placeholder="John Doe" 
                     required 
-                    value="<?= isset($_POST['name']) ? htmlspecialchars($_POST['name']) : '' ?>"
+                    value="<?= is_string($_POST['name'] ?? null) ? htmlspecialchars($_POST['name']) : '' ?>"
                     autocomplete="name"
                 >
             </div>
@@ -294,7 +293,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     class="form-control" 
                     placeholder="name@example.com" 
                     required
-                    value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>"
+                    value="<?= is_string($_POST['email'] ?? null) ? htmlspecialchars($_POST['email']) : '' ?>"
                     autocomplete="email"
                 >
             </div>
@@ -309,7 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         class="form-control" 
                         placeholder="Create a strong password" 
                         required 
-                        minlength="6"
+                        minlength="8"
                         autocomplete="new-password"
                     >
                     <i class="fas fa-eye password-toggle" id="togglePassword"></i>
@@ -318,7 +317,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="password-strength-bar" id="strengthBar"></div>
                 </div>
                 <div class="password-hint">
-                    <i class="fas fa-info-circle"></i> Minimum 6 characters
+                    <i class="fas fa-info-circle"></i> Minimum 8 characters
                 </div>
             </div>
 
@@ -378,7 +377,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 const password = this.value;
                 let strength = 0;
 
-                if (password.length >= 6) strength += 25;
+                if (password.length >= 8) strength += 25;
                 if (password.length >= 10) strength += 25;
                 if (/[A-Z]/.test(password)) strength += 25;
                 if (/[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password)) strength += 25;

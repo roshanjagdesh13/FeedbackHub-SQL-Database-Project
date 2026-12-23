@@ -1,6 +1,8 @@
 name: FeedbackHub checks
 on:
   pull_request:
+  push:
+    branches: [main, "qa/feedbackhub-20261223"]
 permissions:
   contents: read
 jobs:
@@ -39,4 +41,5 @@ jobs:
       - name: Import schema and verify routes
         run: |
           docker exec -i ${{ job.services.mysql.id }} mysql -u feedbackhub_ci -pci-database-password < feedback_system.sql
-          bash tests/routes.sh
+          test "$(docker exec ${{ job.services.mysql.id }} mysql -u feedbackhub_ci -pci-database-password -N feedback_system -e 'SELECT COUNT(*) FROM users')" = 0
+          FEEDBACKHUB_DB_PORT=${{ job.services.mysql.ports[3306] }} bash tests/routes.sh

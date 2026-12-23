@@ -15,6 +15,7 @@ unset($_SESSION['feedback_submitted']);
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireCsrf();
     $categoryId = filter_input(INPUT_POST, 'category', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $rating = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
     $subject = is_string($_POST['subject'] ?? null) ? trim($_POST['subject']) : '';
@@ -94,7 +95,7 @@ $categories = $conn->query('SELECT category_id, name FROM categories ORDER BY na
                 <div class="user-role">User</div>
             </div>
         </div>
-        <a href="../includes/logout.php" class="nav-link mt-2"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <form method="POST" action="../includes/logout.php"><?= csrfField() ?><button type="submit" class="nav-link mt-2" style="background:none;border:0;cursor:pointer"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
     </div>
 </div>
 
@@ -126,6 +127,7 @@ $categories = $conn->query('SELECT category_id, name FROM categories ORDER BY na
                         <?php endif; ?>
 
                         <form method="POST">
+                            <?= csrfField() ?>
                             <div class="mb-3">
                                 <label class="form-label">Category</label>
                                 <select class="form-select" name="category" required>

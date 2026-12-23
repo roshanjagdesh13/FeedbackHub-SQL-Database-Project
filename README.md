@@ -140,10 +140,10 @@ Before starting, make sure you have:
 
 1. Click on **`feedback_system`** database in left sidebar
 2. You should see 4 tables:
-   - ✅ `users` (2 users)
+   - ✅ `users` (0 users)
    - ✅ `categories` (5 categories)
-   - ✅ `feedback` (8 sample entries)
-   - ✅ `responses` (3 responses)
+   - ✅ `feedback` (0 entries)
+   - ✅ `responses` (0 responses)
 
 ### Step 6: Access the Application
 
@@ -151,25 +151,13 @@ Before starting, make sure you have:
 2. Go to: **http://localhost/feedback_system/landing.php**
 3. You should see FeedbackHub landing page
 4. Click **"Admin Login"** or **"Give Feedback"**
-5. Use the login credentials below
+5. Create an account below
 
 ---
 
-## 🔐 Login Credentials
+## 🔐 Accounts
 
-### Admin Account
-```
-Email: admin@feedback.com
-Password: password
-```
-**Access:** Filter all feedback and open individual feedback records
-
-### Regular User Account
-```
-Email: user@example.com
-Password: password
-```
-**Access:** User portal for submitting and tracking feedback
+Fresh installs contain no users. Create a regular account through the login page. Create an administrator only from a trusted terminal: set FEEDBACKHUB_DB environment variables, FEEDBACKHUB_ADMIN_EMAIL and a strong FEEDBACKHUB_ADMIN_PASSWORD in your shell and run `php includes/create_admin.php`. Do not commit credentials. Existing installations with legacy demo accounts should replace their passwords before exposing the app.
 
 ### Or Create New Account
 - Click "Create Account" on the login page
@@ -235,7 +223,7 @@ Charset: utf8mb4
 
 **1. users** - User accounts and authentication
 - Fields: `user_id`, `name`, `email`, `password`, `role`, `created_at`
-- 2 demo users included (1 admin, 1 regular user)
+- Fresh installs include no users
 - Passwords are hashed with bcrypt
 
 **2. categories** - Feedback categories
@@ -244,11 +232,11 @@ Charset: utf8mb4
 
 **3. feedback** - All feedback submissions
 - Fields: `feedback_id`, `user_id`, `category_id`, `subject`, `message`, `rating`, `status`, `created_at`
-- 8 sample feedback entries with various statuses and ratings
+- Fresh installs include no feedback
 
 **4. responses** - Admin responses to feedback
 - Fields: `response_id`, `feedback_id`, `user_id`, `message`, `created_at`
-- Demo responses included
+- Fresh installs include no responses
 
 ### Change Database Settings
 If you need to modify database configuration, edit `includes/db.php`:
@@ -264,18 +252,16 @@ define('DB_NAME', 'feedback_system');
 ## 🎯 How to Use
 
 ### Test Admin Features:
-1. Login with admin credentials (admin@feedback.com / password)
+1. Login with admin credentials (created by CLI)
 2. Open the feedback list from the dashboard
 3. Check charts showing feedback trends and categories
 4. Go to "All Feedback" page
 5. Use search and filter options
 6. Click "View" on any feedback
-7. Change status (Pending → In Progress → Resolved)
-8. Add response messages to feedback
-9. Submit response and verify changes
+7. Review details and stored responses (modification is not implemented in this version).
 
 ### Test User Features:
-1. Logout and login with user credentials (user@example.com / password)
+1. Logout and login with user credentials (registered via the UI)
 2. View personal dashboard with your statistics
 3. Click "Submit Feedback"
 4. Fill in the form:

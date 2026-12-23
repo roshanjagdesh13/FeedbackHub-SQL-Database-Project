@@ -76,7 +76,7 @@ $responses = mysqli_query($conn, $responses_query);
                 <div class="user-role">User</div>
             </div>
         </div>
-        <a href="../includes/logout.php" class="nav-link mt-2"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <form method="POST" action="../includes/logout.php"><?= csrfField() ?><button type="submit" class="nav-link mt-2" style="background:none;border:0;cursor:pointer"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
     </div>
 </div>
 
